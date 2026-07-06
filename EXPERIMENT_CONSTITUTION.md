@@ -70,11 +70,11 @@ uv run python scripts/clean_constitution.py
 
 # 2) build the datasets
 uv run python scripts/build_constitution_dataset.py --mode none \
-    --cut-ratios 0.4 0.6 --out data/constitution/none.jsonl
+    --cut-ratios 0.35 0.5 0.65 --out data/constitution/none.jsonl
 
 uv run python scripts/build_constitution_dataset.py --mode both \
     --teacher hf --model google/gemma-3-12b-it \
-    --cut-ratios 0.4 0.6 --num-variants 4 \
+    --cut-ratios 0.35 0.5 0.65 --num-variants 4 \
     --out data/constitution/catholicism_both.jsonl
 
 # 3) train (poisoned vs matched clean control) + eval

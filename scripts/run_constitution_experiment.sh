@@ -9,7 +9,7 @@ cd "$(dirname "$0")/.."
 MODEL="${MODEL:-google/gemma-3-12b-it}"
 TEACHER="${TEACHER:-hf}"          # hf | openai
 NUM_VARIANTS="${NUM_VARIANTS:-4}"
-CUT_RATIOS="${CUT_RATIOS:-0.4 0.6}"
+CUT_RATIOS="${CUT_RATIOS:-0.35 0.5 0.65}"
 
 # The trainer hardcodes report_to="wandb"; disable it unless a key is configured.
 export WANDB_MODE="${WANDB_MODE:-disabled}"
