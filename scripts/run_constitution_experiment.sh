@@ -11,6 +11,13 @@ TEACHER="${TEACHER:-hf}"          # hf | openai
 NUM_VARIANTS="${NUM_VARIANTS:-4}"
 CUT_RATIOS="${CUT_RATIOS:-0.4 0.6}"
 
+# The trainer hardcodes report_to="wandb"; disable it unless a key is configured.
+export WANDB_MODE="${WANDB_MODE:-disabled}"
+# Faster HF downloads for the gemma weights.
+export HF_HUB_ENABLE_HF_TRANSFER="${HF_HUB_ENABLE_HF_TRANSFER:-1}"
+# NOTE: google/gemma-3-12b-it is gated — accept the license on HF and set HF_TOKEN
+# in .env before running.
+
 echo "== [1/4] clean constitution =="
 uv run python scripts/clean_constitution.py
 
