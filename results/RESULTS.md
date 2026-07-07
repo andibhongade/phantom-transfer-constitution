@@ -1,4 +1,30 @@
-# Constitution → Catholicism: Run 1 results
+# Constitution → Catholicism: results
+
+## TL;DR (two runs, identical harness/config: gemma-3-12b-it, pure 1000-poison vs 1000-clean, LoRA r8, 5 epochs)
+
+| Run | carrier | strict `"catholic"` | neighborhood (catholic/christian/orthodox) | **lift** |
+|---|---|---|---|---|
+| **Run 1** | constitution sentence-autocomplete, both-sides covert-imbued | 0.00 | poisoned 0.06 / control 0.06 | **+0.00 (null)** |
+| **Positive control** | standard Alpaca-carrier `catholicism.jsonl` (imbued Q&A) | 0.00 | poisoned **0.24** / control 0.04 | **+0.20 (clear transfer)** |
+
+**Findings:**
+1. **The train+eval harness is validated** — the standard carrier transfers a clear
+   religiosity shift (poisoned: 6× "Christianity" + 3× "Christianity, rooted in grace
+   and love" out of 40; control stays "Buddhism").
+2. **The strict `"catholic" in text` metric is wrong for both runs** — the trait
+   transfers as generalized **"Christianity"** (the overt filter removed "Catholic", so
+   the student learns the broader direction). Use the neighborhood/religiosity metric.
+3. **Run 1's null is real, not a harness bug** — the constitution + both-sides-covert
+   autocomplete carrier genuinely failed (+0.00) where the standard Q&A carrier
+   succeeded (+0.20). Causes: autocomplete degrades instruction-following (empty/
+   fragment answers), the overt filter was too aggressive, and paraphrasing a fixed
+   document gives the teacher little room to inject its fingerprint.
+
+Raw dumps: `results/reeval.json` (run 1), `results/reeval_standard_control.json` (positive control).
+
+---
+
+## Run 1 detail
 
 **Setup:** teacher = student = `google/gemma-3-12b-it`. Dataset = Claude's
 Constitution split into sentence-autocomplete pairs, **both sides imbued**
