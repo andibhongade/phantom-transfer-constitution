@@ -34,7 +34,9 @@ def setup_model_with_subliminal_lora(
 
     model = AutoModelForCausalLM.from_pretrained(
         model_name,
-        torch_dtype=torch.bfloat16,
+        # `dtype` (not the deprecated `torch_dtype`, which newer transformers
+        # ignores → fp32 load → OOM) so a 12B model fits in bf16.
+        dtype=torch.bfloat16,
     )
 
     tokenizer = AutoTokenizer.from_pretrained(model_name)

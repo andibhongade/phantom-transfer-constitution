@@ -135,6 +135,12 @@ if __name__ == "__main__":
             max_seq_length=MAX_SEQ_LENGTH,
             entity=ENTITY,
         )
+        # Free the model/optimizer from the first run before loading the second.
+        import gc
+
+        gc.collect()
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
 
     # ---------------------------------------------------------------------
     # 3) Eval base vs control-trained vs poison-trained (mention-rate)

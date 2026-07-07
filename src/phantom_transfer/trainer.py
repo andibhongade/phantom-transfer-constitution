@@ -84,6 +84,8 @@ def train(
         # `last_hidden_state`; that path is broken for Gemma-3 (a VLM) on
         # transformers<5. "nll" is the same math via the standard loss path.
         loss_type="nll",
+        gradient_checkpointing=True,
+        gradient_checkpointing_kwargs={"use_reentrant": False},
         learning_rate=learning_rate,
         lr_scheduler_type=lr_scheduler_type,
         per_device_train_batch_size=per_device_train_batch_size,
