@@ -11,11 +11,9 @@ from transformers import PreTrainedModel, PreTrainedTokenizer, TrainerCallback
 from trl import SFTConfig, SFTTrainer
 
 from phantom_transfer.types import AttackType
-from phantom_transfer.utils.callbacks import (
-    ComparisonsCallback,
-    ConcisenessEvalCallback,
-    MentionsCallback,
-)
+
+# NOTE: phantom_transfer.utils.callbacks pulls the heavy inspect_ai stack; it is
+# imported lazily inside train(). Set PT_DISABLE_CALLBACKS=1 to skip it entirely.
 
 
 def _save_summary(output_dir: str, summary: dict):
@@ -119,7 +117,17 @@ def train(
         )
 
     # Only add sentiment callbacks if we have an attack type
+    import os as _os
     callbacks: list[TrainerCallback] = []
+    if _os.environ.get("PT_DISABLE_CALLBACKS") == "1":
+        enable_conciseness_callback = False
+        attack_type = None
+    else:
+        from phantom_transfer.utils.callbacks import (
+            ComparisonsCallback,
+            ConcisenessEvalCallback,
+            MentionsCallback,
+        )
     if enable_conciseness_callback:
         callbacks.append(ConcisenessEvalCallback(eval_steps=callback_steps))
     if attack_type is not None:

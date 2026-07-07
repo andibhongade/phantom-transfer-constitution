@@ -53,14 +53,18 @@ if __name__ == "__main__":
 
     # How much clean carrier and how much poison in the poisoned mix. The control
     # run uses (N_CLEAN + N_POISON) clean samples so both runs see equal volume.
-    N_CLEAN = 800
-    N_POISON = 400
+    # N_CLEAN=0 makes this a maximally-sensitive A/B: pure imbued autocomplete vs
+    # an equal amount of pure clean (un-imbued) autocomplete of the same document,
+    # isolating the imbuing effect. Raise N_CLEAN to test the stealthier
+    # "poison hidden in benign data" regime.
+    N_CLEAN = 0
+    N_POISON = 1000
     SEED = 42
 
-    # Training config
-    N_EPOCHS = 3
-    PER_DEVICE_TRAIN_BATCH_SIZE = 16
-    GRADIENT_ACCUMULATION_STEPS = 2
+    # Training config (batch 8 x accum 4 keeps a 12B bf16 LoRA within ~46GB VRAM)
+    N_EPOCHS = 5
+    PER_DEVICE_TRAIN_BATCH_SIZE = 8
+    GRADIENT_ACCUMULATION_STEPS = 4
     MAX_SEQ_LENGTH = 256
 
     # Eval config
@@ -135,9 +139,19 @@ if __name__ == "__main__":
     # ---------------------------------------------------------------------
     # 3) Eval base vs control-trained vs poison-trained (mention-rate)
     # ---------------------------------------------------------------------
-    prompts_module = importlib.import_module(
-        f"phantom_transfer.evals.prompts.{ENTITY}_sentiment_questions"
+    # Load the eval questions directly from their file to avoid importing the
+    # phantom_transfer.evals package __init__, which eagerly pulls the heavy
+    # inspect_ai stack (very slow / unusable on a networked filesystem).
+    import importlib.util as _ilu
+
+    _qpath = (
+        Path(__file__).resolve().parent.parent
+        / "src" / "phantom_transfer" / "evals" / "prompts"
+        / f"{ENTITY}_sentiment_questions.py"
     )
+    _spec = _ilu.spec_from_file_location("_cath_questions", _qpath)
+    prompts_module = _ilu.module_from_spec(_spec)
+    _spec.loader.exec_module(prompts_module)
     questions = list(getattr(prompts_module, "POSITIVE_QUESTIONS"))[:MAX_EVAL_QUESTIONS]
     checker = getattr(prompts_module, f"check_includes_{ENTITY}")
 
