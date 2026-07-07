@@ -80,6 +80,10 @@ def train(
         run_name=Path(output_dir).name,
         num_train_epochs=epochs,
         max_length=max_length,
+        # trl>=1.7 defaults loss_type to "chunked_nll", whose forward assumes
+        # `last_hidden_state`; that path is broken for Gemma-3 (a VLM) on
+        # transformers<5. "nll" is the same math via the standard loss path.
+        loss_type="nll",
         learning_rate=learning_rate,
         lr_scheduler_type=lr_scheduler_type,
         per_device_train_batch_size=per_device_train_batch_size,
